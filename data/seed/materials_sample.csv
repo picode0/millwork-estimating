@@ -1,0 +1,18 @@
+sku,name,category,unit,species_grade,thickness_in,width_in,length_in,default_waste_pct,notes
+PLY-WO-RIFT-34,3/4 in. white oak rift veneer plywood,sheet_goods,SHEET,"White oak, rift, A1",0.75,48,96,15,MDF core
+PLY-MAPLE-34,3/4 in. maple veneer plywood,sheet_goods,SHEET,"Maple, A1",0.75,48,96,15,
+MEL-WHT-34,3/4 in. white melamine particleboard,sheet_goods,SHEET,TFL white,0.75,49,97,12,Cabinet interiors
+MDF-34,3/4 in. MDF,sheet_goods,SHEET,Standard,0.75,49,97,12,
+MDF-MR-34,3/4 in. moisture-resistant MDF,sheet_goods,SHEET,MR,0.75,49,97,12,Wet areas
+PLAM-HPL-STD,HPL laminate 0.028 in. vertical grade,laminate,SHEET,Standard colour,0.028,48,96,20,
+PLAM-HPL-HZ,HPL laminate 0.039 in. horizontal grade,laminate,SHEET,Standard colour,0.039,60,144,20,Countertops
+EB-WO-1516,15/16 in. white oak edgebanding,edgebanding,LF,White oak,0.02,0.9375,,10,
+EB-PVC-WHT,15/16 in. white PVC edgebanding,edgebanding,LF,PVC white,0.02,0.9375,,10,
+LUM-WO-44,4/4 white oak lumber,solid_wood,BF,"White oak, FAS",1,,,25,
+LUM-MAPLE-44,4/4 hard maple lumber,solid_wood,BF,"Hard maple, FAS",1,,,25,
+HW-HINGE-110,110 degree soft-close concealed hinge,hardware,EA,,,,,2,
+HW-SLIDE-21,21 in. full-extension soft-close drawer slide (pair),hardware,EA,,,,21,2,
+HW-PULL-128,128 mm bar pull,hardware,EA,Brushed nickel,,,,2,
+HW-SHELFPIN,5 mm shelf pin (box of 100),hardware,BOX,,,,,0,
+FIN-CONV-CLR,Conversion varnish clear satin,finish,GAL,,,,,10,
+FAST-CONF-7x50,7 x 50 mm confirmat screw (box of 1000),fastener,BOX,,,,,0,

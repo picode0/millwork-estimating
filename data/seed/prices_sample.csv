@@ -1,0 +1,9 @@
+supplier,sku,price,unit,valid_from,valid_to,quote_ref
+Sample Supplier A,PLY-WO-RIFT-34,185.00,SHEET,2026-12-01,,SAMPLE-001
+Sample Supplier A,PLY-MAPLE-34,120.00,SHEET,2026-12-01,,SAMPLE-001
+Sample Supplier A,MEL-WHT-34,58.00,SHEET,2026-12-01,,SAMPLE-001
+Sample Supplier A,MDF-34,52.00,SHEET,2026-12-01,,SAMPLE-001
+Sample Supplier B,MDF-34,49.50,SHEET,2026-12-01,,SAMPLE-B-17
+Sample Supplier A,EB-WO-1516,0.85,LF,2026-12-01,,SAMPLE-001
+Sample Supplier B,HW-HINGE-110,6.40,EA,2026-12-01,,SAMPLE-B-17
+Sample Supplier B,HW-SLIDE-21,32.00,EA,2026-12-01,,SAMPLE-B-17
