@@ -1,7 +1,10 @@
 # Millwork Estimating
 
-Estimating, stock and project management for a millwork shop. This is **Phase 0: foundations**:
-the database, the API skeleton, and the material catalog with supplier prices.
+Estimating, stock and project management for a millwork shop.
+
+- **Phase 0 (done):** database, API skeleton, material catalog with supplier prices.
+- **Phase 1, part 1 (this):** upload drawings and spec books, find the millwork pages, draft a takeoff with Claude,
+  and price it with % or flat markups, margin and discount.
 
 See the development guide for the full plan (Phases 0 to 5) and the LLM/MCP learning path.
 
@@ -10,7 +13,12 @@ See the development guide for the full plan (Phases 0 to 5) and the LLM/MCP lear
 | Path | What it is |
 | --- | --- |
 | `docker-compose.yml` | PostgreSQL 16 (with pgvector), Redis, MinIO (S3-compatible file storage) |
-| `backend/app/models/` | Database tables: `material`, `supplier`, `supplier_price`, `project` |
+| `backend/app/models/` | Database tables: catalog and prices, `project`, `document`/`doc_page`, `estimate`/`estimate_line` |
+| `backend/app/services/pdf_pages.py`, `page_classifier.py` | Read PDFs page by page, repair garbled text, score pages for millwork |
+| `backend/app/services/extraction.py` | The Claude call that drafts takeoff lines (structured output) |
+| `backend/app/services/pricing.py` | Totals, overhead, margin or flat profit, discount |
+| `backend/app/cli.py` | Command-line tools: `pages` and `takeoff` |
+| `evals/` | Accuracy checks against past bids (PDFs not included) |
 | `backend/app/units.py` | The one place where units are converted (board feet, sheets, waste) |
 | `backend/app/services/importer.py` | Imports the catalog and supplier price lists from CSV or Excel |
 | `backend/app/api/` | REST endpoints for materials, prices and projects |
@@ -58,6 +66,60 @@ macOS and Linux use the same commands (`cp` instead of `copy`).
 
 The importer rejects rows with unknown categories or units, prices for SKUs not in the catalog, and prices whose
 unit differs from the material's unit, and tells you which row. Importing the same file twice updates, never duplicates.
+
+## Phase 1: drawings to takeoff
+
+### Try it from the command line
+
+```powershell
+cd backend
+# 1. Find the millwork pages (free, no API call)
+uv run python -m app.cli pages "C:\path\to\drawings.pdf"
+# 2. Draft a takeoff from the pages you choose (calls Claude, uses API credits)
+uv run python -m app.cli takeoff "C:\path\to\drawings.pdf" --pages 39,40,41 --rules ..\docs\estimating_rules.md --out takeoff.csv
+```
+
+`takeoff.csv` opens in Excel. Every line cites its sheet and has a confidence score. Treat it as a draft to check, not a final takeoff.
+
+### Claude credentials
+
+`ant auth login`, or put `ANTHROPIC_API_KEY=...` in `.env`. Never paste the key into chat or commit `.env`.
+The extraction uses `claude-opus-5-5` with server-side fallbacks on, so a declined request is retried on
+another model instead of failing. A run on 3 to 4 drawing pages should cost well under $1 (rough estimate; check
+the Console's usage page after your first run).
+
+### In the API (http://localhost:8000/docs)
+
+1. `POST /projects/{id}/documents`: upload a PDF. Pages are split, sheet numbers read, and millwork pages picked.
+2. `GET /documents/{id}/pages?millwork_only=true`: check the picks. `PATCH /pages/{id}` to include or exclude a page.
+3. `POST /projects/{id}/estimates`: create an estimate. Set overhead and profit as `percent` or `flat`, plus `discount`.
+4. `POST /estimates/{id}/draft-from-documents`: Claude drafts lines from the chosen pages, marked unreviewed.
+5. `PATCH /lines/{id}`: fix quantities, add prices, mark reviewed. `GET /estimates/{id}` shows the totals.
+
+### How pricing works
+
+```
+cost      = materials + unit-rate items + labour + subcontract + other
+overhead  = % of non-labour cost, or a flat amount
+price     = (cost + overhead) / (1 - margin %)    or  cost + overhead + flat profit
+bid       = price - discount
+```
+The tests reproduce both real estimates on file: Sobeys ($127,022.85 at 10% overhead and a 35% margin) and
+Fernie ($133,288.80 with $8,000 overhead and $40,000 profit).
+
+### Checking accuracy on past bids
+
+`evals/run_page_finding.py` scores the page finder against past projects. The PDFs are client documents and
+are not in this repo:
+```powershell
+$env:SAMPLES_DIR="C:\path\to\unzipped\projects"; uv run python ..\evals\run_page_finding.py
+```
+
+### Known gaps (next steps)
+
+- Some PDFs have no usable text layer (the Fernie finish schedule, 27 pages). They are flagged as unreadable.
+  The next step is to have Claude look at those pages as images.
+- Bid document (PDF) generation, and comparing the drafted takeoff with your real takeoff, come in part 2.
 
 ## Changing the database
 

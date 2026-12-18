@@ -15,6 +15,10 @@ class Unit(StrEnum):
     BF = "BF"        # board feet (solid lumber)
     BOX = "BOX"      # boxed hardware (screws, confirmats)
     GAL = "GAL"      # finishes and adhesives
+    PAIR = "PAIR"    # drawer slides
+    HR = "HR"        # labour hours
+    DAY = "DAY"      # crew days, equipment rental
+    LS = "LS"        # lump sum (allowances, subcontract quotes)
 
 
 INCHES_PER_FOOT = Decimal(12)
@@ -37,4 +41,4 @@ def sf_to_sheets(area_sf: Decimal, width_in: Decimal = Decimal(48), length_in: D
 
 def with_waste(qty: Decimal, waste_pct: Decimal) -> Decimal:
     """Quantity including a waste allowance, e.g. 10 sheets at 15% -> 11.5."""
-    return qty * (1 + waste_pct / 100)
+    return qty * (1 + Decimal(waste_pct) / 100)
