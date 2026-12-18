@@ -2,7 +2,7 @@
 name = "millwork-backend"
 version = "0.1.0"
 description = "Millwork estimating, stock and project management API"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
@@ -13,6 +13,8 @@ dependencies = [
     "pydantic-settings>=2.3",
     "python-multipart>=0.0.9",
     "openpyxl>=3.1",
+    "pymupdf>=2.3",
+    "anthropic>=2.22.0",
 ]
 
 [dependency-groups]

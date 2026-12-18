@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     s3_secret_key: str = "millwork-secret"
     s3_bucket: str = "millwork-files"
     anthropic_api_key: str = ""
+    # Local folder for uploaded drawings until S3/MinIO is wired in. Never commit it.
+    storage_dir: str = "../data/files"
 
 
 settings = Settings()

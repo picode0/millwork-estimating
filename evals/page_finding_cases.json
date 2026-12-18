@@ -1,0 +1,29 @@
+{
+  "_comment": "Expected millwork pages for real past bids. The PDFs are client documents and are NOT in this repo: point SAMPLES_DIR at the unzipped project folders. 'must_find' = pages the estimator actually used; 'may_find' = reasonable extra picks that don't count as misses or noise.",
+  "cases": [
+    {
+      "name": "Sobeys HQ, architectural IFT set",
+      "file": "2026_SBS_Calgary/02_DRAWINGS_PERMITS/Plans/2026-02-18_Sobeys Calgary_ARCH_IFT.pdf",
+      "must_find": [39, 40, 41],
+      "may_find": [2]
+    },
+    {
+      "name": "Sobeys HQ, electrical set (no millwork)",
+      "file": "2026_SBS_Calgary/02_DRAWINGS_PERMITS/Plans/MC25088 Sobeys Interior Renovations IFT Elec - Sealed.pdf",
+      "must_find": [],
+      "may_find": []
+    },
+    {
+      "name": "YIG 1688 Fernie, combined tender set (pages cited in the estimate: P.6, P.8, P.12, P.24)",
+      "file": "2026_YIG_YIG1688_Fernie/02_DRAWINGS_PERMITS/BC2740_1688_COMBINED DRAWINGS_ BP & Tender Set_R2552.pdf",
+      "must_find": [6, 8, 12, 24],
+      "may_find": [1, 5, 9, 18, 23, 25, 29]
+    },
+    {
+      "name": "YIG 1688 Fernie, specification manual (06200 Finish Carpentry)",
+      "file": "2026_YIG_YIG1688_Fernie/02_DRAWINGS_PERMITS/BC2740_1688_Specification Manual_R2552.pdf",
+      "must_find": [197, 198, 199, 200, 201, 202],
+      "may_find": [4, 192, 193, 194, 195, 196]
+    }
+  ]
+}
