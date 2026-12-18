@@ -90,3 +90,26 @@ def compute_totals(
         setattr(t, name, getattr(t, name).quantize(CENT, ROUND_HALF_UP))
     t.by_kind = {k: v.quantize(CENT, ROUND_HALF_UP) for k, v in t.by_kind.items()}
     return t
+
+
+def price_alternates(
+    lines_by_alternate: dict[str, list[PricedLine]],
+    overhead_mode: MarkupMode,
+    overhead_value: Decimal,
+    profit_mode: MarkupMode,
+    profit_value: Decimal,
+) -> dict[str, Decimal]:
+    """Selling price of each alternate on its own.
+
+    Percent overhead and margin apply as on the base bid. Flat overhead and flat profit belong to
+    the base bid and are not added again, so with flat markups an alternate is priced at cost.
+    """
+    out = {}
+    for name, lines in lines_by_alternate.items():
+        t = compute_totals(
+            lines,
+            overhead_mode, overhead_value if overhead_mode == MarkupMode.PERCENT else Decimal(0),
+            profit_mode, profit_value if profit_mode == MarkupMode.PERCENT else Decimal(0),
+        )
+        out[name] = t.price
+    return out

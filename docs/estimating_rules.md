@@ -1,5 +1,9 @@
 # Estimating rules
 
+The numbers the program calculates with (waste %, cabinet sizes, which faces get laminate, hinges per door,
+bracket spacing) are in `estimating_rules.toml` next to this file. Edit them there.
+This file is for everything else, in words: it is sent to Claude with the drawings.
+
 Fill this in from how you estimate today. Phase 1 turns these into the system prompt the LLM uses
 and into the default numbers on every new estimate. Rough numbers are fine; they get refined by job costing later.
 

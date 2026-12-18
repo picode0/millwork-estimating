@@ -3,8 +3,10 @@
 Estimating, stock and project management for a millwork shop.
 
 - **Phase 0 (done):** database, API skeleton, material catalog with supplier prices.
-- **Phase 1, part 1 (this):** upload drawings and spec books, find the millwork pages, draft a takeoff with Claude,
+- **Phase 1, part 1:** upload drawings and spec books, find the millwork pages, draft a takeoff with Claude,
   and price it with % or flat markups, margin and discount.
+- **Phase 1, part 2 (this):** Claude lists cabinets and the program computes laminate, carcass sheets and
+  hardware from your rules; a finish check against the drawings' legend; alternates; the bid PDF.
 
 See the development guide for the full plan (Phases 0 to 5) and the LLM/MCP learning path.
 
@@ -95,6 +97,21 @@ the Console's usage page after your first run).
 3. `POST /projects/{id}/estimates`: create an estimate. Set overhead and profit as `percent` or `flat`, plus `discount`.
 4. `POST /estimates/{id}/draft-from-documents`: Claude drafts lines from the chosen pages, marked unreviewed.
 5. `PATCH /lines/{id}`: fix quantities, add prices, mark reviewed. `GET /estimates/{id}` shows the totals.
+6. `GET /estimates/{id}/finish-check`: lines whose finish isn't in the drawings' legend, or that name a different
+   product (for example PL1 priced as Sap Walnut 8221-38 when the legend says Arborite W2001-AW).
+7. Put options the drawings ask for (such as counter Option 2) on lines with an `alternate` name. They are left out of
+   the base bid and priced separately.
+8. Set `inclusions` and `exclusions` on the estimate (one per line), then `GET /estimates/{id}/bid.pdf`
+   (add `?show_area_prices=true` to print a price per area).
+
+### Your rules: `docs/estimating_rules.toml`
+
+Claude counts cabinets, doors, drawers and bins from the elevations. The program turns that list into laminate SF,
+carcass sheets, hinges, slides, pulls, bins and brackets using `docs/estimating_rules.toml`: waste %, sheet size,
+default cabinet sizes, which faces get laminate, hinges per door, and bracket spacing. Change the numbers there; no
+code change is needed. Every computed line lists each cabinet's share in its notes, so you can check the arithmetic.
+On the Sobeys Level 2 kitchenette this reproduces your hardware counts exactly (13 pulls, 12 hinges, 7 slide pairs,
+4 bins, 6 shelf brackets, 10 support brackets).
 
 ### How pricing works
 

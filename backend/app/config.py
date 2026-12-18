@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     # Local folder for uploaded drawings until S3/MinIO is wired in. Never commit it.
     storage_dir: str = "../data/files"
+    # Printed at the top of bid documents.
+    company_name: str = "Rich Asset Projects Inc."
 
 
 settings = Settings()

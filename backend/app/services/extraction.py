@@ -14,6 +14,7 @@ import anthropic
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.services.cabinets import DraftCabinet, DraftSupport
 
 MODEL = "claude-opus-5-5"
 
@@ -37,6 +38,11 @@ class DraftLine(BaseModel):
 
 class TakeoffDraft(BaseModel):
     lines: list[DraftLine]
+    cabinets: list[DraftCabinet] = Field(default_factory=list, description=(
+        "Every cabinet, open opening and flat panel, one entry each. The program computes laminate, "
+        "carcass sheets, hinges, slides, pulls and bins from these, so do not also list those as lines"))
+    supports: list[DraftSupport] = Field(default_factory=list, description=(
+        "One entry per bracketed counter run and per floating shelf"))
     finishes: list[str] = Field(description="Every finish/material code defined in the legends, with its description")
     questions: list[str] = Field(description="Ambiguities the estimator should resolve or send as an RFI")
 
@@ -45,12 +51,20 @@ SYSTEM_PROMPT = """You are a millwork estimator's assistant. You read architectu
 specifications and draft a material takeoff for a millwork subcontractor.
 
 Rules:
+- Describe casework as a cabinet list, not as material lines: one entry per cabinet with its width
+  from the dimension strings, doors, drawers, bin pull-outs and finished ends. Appliances (dishwasher,
+  fridge) are not cabinets, but an open appliance opening (microwave tower) is type "open", and a
+  bulkhead or filler panel is type "panel". The program turns the list into laminate, carcass sheets
+  and door/drawer hardware using the company's rules.
+- Use lines for everything else: countertops (measure SF), solid surface and quartz, veneer
+  cladding, specialty items, and hardware that is not per door or drawer (locks, grommets).
+- List each bracketed counter run and each floating shelf under supports, with the brackets shown.
 - Only include millwork scope: cabinets, countertops, desks, shelving, panelling, wall dado and
   protection, fascia, trims, fillers and gables, and the hardware for them. Skip items marked
-  "by others", "N.I.C.", "existing to remain", or supplied by the owner.
+  "by others", "N.I.C.", "existing to remain", or supplied by the owner. Notes saying the G.C.
+  supplies millwork hardware still count as our scope (we supply it as the G.C.'s sub).
 - One line per material or item per area. Put the finish code exactly as the legend writes it.
-- Hardware: use the part numbers from the hardware list. Count hinges, slides, pulls and locks from
-  the elevations (doors x hinges per door, drawers x 1 pair of slides) and say how in notes.
+- Hardware: use the part numbers from the hardware list in the finishes list.
 - Quantities: count what you can see. For lengths and areas, measure from dimensions and show the
   arithmetic in notes. If a quantity can't be determined, leave it null; never guess silently.
 - Do not price anything. Prices come from the estimator.

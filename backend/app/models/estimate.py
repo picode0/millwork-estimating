@@ -51,6 +51,9 @@ class Estimate(Base):
     profit_value: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("35"))
     discount: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("0"))
     notes: Mapped[str | None] = mapped_column(Text)
+    # Printed on the bid. One item per line.
+    inclusions: Mapped[str | None] = mapped_column(Text)
+    exclusions: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     lines: Mapped[list["EstimateLine"]] = relationship(
@@ -81,5 +84,8 @@ class EstimateLine(Base):
     drafted_by_ai: Mapped[bool] = mapped_column(Boolean, default=False)
     reviewed: Mapped[bool] = mapped_column(Boolean, default=False)
     notes: Mapped[str | None] = mapped_column(Text)
+    # Lines with an alternate name (e.g. "Counter option 2: PL3 laminate") are left out of the base
+    # bid and priced separately, so the bid can show "add/deduct" prices for options the drawings ask for.
+    alternate: Mapped[str | None] = mapped_column(String(100))
 
     estimate: Mapped[Estimate] = relationship(back_populates="lines")

@@ -11,9 +11,12 @@ import csv
 import sys
 from pathlib import Path
 
+from app.services import finish_check
+from app.services.cabinets import expand
 from app.services.extraction import ExtractionError, draft_takeoff
 from app.services.page_classifier import pick_with_sections, score_page
 from app.services.pdf_pages import extract_pages, read_pages
+from app.services.rules import Rules
 
 
 def cmd_pages(path: Path) -> None:
@@ -28,7 +31,7 @@ def cmd_pages(path: Path) -> None:
     print("Suggested pages:", ",".join(str(p.page_no) for p, k in zip(pages, picks) if k) or "none")
 
 
-def cmd_takeoff(path: Path, page_list: str, out: Path, rules: Path | None) -> None:
+def cmd_takeoff(path: Path, page_list: str, out: Path, rules: Path | None, rule_file: Path | None = None) -> None:
     numbers = [int(x) for x in page_list.split(",") if x.strip()]
     sub = extract_pages(path.read_bytes(), numbers)
     labels = [f"{path.name} page {n}" for n in numbers]
@@ -44,7 +47,21 @@ def cmd_takeoff(path: Path, page_list: str, out: Path, rules: Path | None) -> No
             src = numbers[line.source_page - 1] if 1 <= line.source_page <= len(numbers) else ""
             w.writerow([line.area, line.kind, line.category, line.finish_code, line.description, line.quantity,
                         line.unit, line.source_sheet, src, line.confidence, line.notes])
-    print(f"{len(draft.lines)} lines written to {out}")
+        computed = expand(draft.cabinets, draft.supports, Rules.load(rule_file))
+        for c in computed:
+            w.writerow([c.area, "material", c.category, c.finish_code, c.description, c.quantity, c.unit,
+                        c.source_sheet, "", c.confidence, f"from cabinet list: {c.notes}"])
+    print(f"{len(draft.lines)} lines + {len(computed)} computed from {len(draft.cabinets)} cabinets "
+          f"written to {out}")
+
+    legend: dict[str, str] = {}
+    for p in read_pages(path.read_bytes()):
+        if p.page_no in numbers:
+            legend.update(finish_check.parse_legend(p.text))
+    issues = finish_check.check([(f"{l.area}: {l.description}", l.finish_code, l.description)
+                                 for l in draft.lines], legend)
+    if issues:
+        print("\nFinish check:\n  " + "\n  ".join(f"{i.line_ref} -> {i.problem}" for i in issues))
     print("\nFinishes found:\n  " + "\n  ".join(draft.finishes))
     if draft.questions:
         print("\nQuestions for the estimator:\n  " + "\n  ".join(draft.questions))
@@ -60,11 +77,12 @@ def main() -> None:
     p2.add_argument("--pages", required=True, help="comma-separated page numbers, e.g. 39,40,41")
     p2.add_argument("--out", type=Path, default=Path("takeoff.csv"))
     p2.add_argument("--rules", type=Path, help="estimating rules file, e.g. ../docs/estimating_rules.md")
+    p2.add_argument("--rule-file", type=Path, help="numeric rules (default ../docs/estimating_rules.toml)")
     args = parser.parse_args()
     if args.cmd == "pages":
         cmd_pages(args.pdf)
     else:
-        cmd_takeoff(args.pdf, args.pages, args.out, args.rules)
+        cmd_takeoff(args.pdf, args.pages, args.out, args.rules, args.rule_file)
 
 
 if __name__ == "__main__":
