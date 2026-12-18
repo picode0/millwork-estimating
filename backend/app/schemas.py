@@ -98,6 +98,8 @@ class EstimateIn(BaseModel):
     profit_value: Decimal = Decimal("35")
     discount: Decimal = Decimal("0")
     notes: str | None = None
+    inclusions: str | None = None
+    exclusions: str | None = None
 
 
 class EstimateLineIn(BaseModel):
@@ -113,6 +115,7 @@ class EstimateLineIn(BaseModel):
     source_ref: str | None = None
     reviewed: bool = True
     notes: str | None = None
+    alternate: str | None = None
 
 
 class EstimateLinePatch(BaseModel):
@@ -127,6 +130,7 @@ class EstimateLinePatch(BaseModel):
     unit_cost: Decimal | None = None
     reviewed: bool | None = None
     notes: str | None = None
+    alternate: str | None = None
 
 
 class EstimateLineOut(EstimateLineIn):
@@ -150,6 +154,7 @@ class TotalsOut(BaseModel):
     margin_pct: Decimal
     unpriced_lines: int
     unreviewed_lines: int
+    alternates: dict[str, Decimal] = {}
 
 
 class EstimateOut(EstimateIn):
@@ -166,3 +171,14 @@ class ExtractionResult(BaseModel):
     lines_added: int
     finishes: list[str]
     questions: list[str]
+
+
+class FinishIssueOut(BaseModel):
+    line_id: int
+    finish_code: str | None
+    problem: str
+
+
+class FinishCheckOut(BaseModel):
+    legend: dict[str, str]
+    issues: list[FinishIssueOut]

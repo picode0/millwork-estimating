@@ -1,0 +1,49 @@
+# Numbers the program uses to turn a cabinet list into materials and hardware.
+# Edit these to match how RAPI estimates. Anything you delete falls back to the default in
+# backend/app/services/rules.py. Inches unless the name says otherwise.
+
+[waste]            # percent added on top of the measured quantity
+default = 10
+laminate = 10
+sheet_goods = 10
+solid_surface = 10
+quartz = 10
+veneer = 15
+hardware = 0
+
+[sheet]            # sheet size for carcass and laminate sheet counts
+width_in = 48
+length_in = 96
+
+[cabinet]          # used when the drawings don't give a dimension
+base_height_in = 34.5      # box height, under the counter
+base_depth_in = 24
+toe_kick_in = 4
+upper_height_in = 30
+upper_depth_in = 12
+tall_height_in = 84
+tall_depth_in = 24
+shelves_base = 1
+shelves_upper = 2
+shelves_tall = 4
+interior_material = "White melamine"   # general note: interior, non-visible surfaces
+
+[laminate_faces]   # which faces get the exterior finish (PL1 etc.)
+fronts = true          # doors, drawer fronts, bin fronts
+exposed_ends = true    # finished gables
+toe_kick = false       # usually a separate base finish (PL2 at Sobeys)
+open_interior = true   # inside faces of open shelving and appliance openings
+
+[hardware]
+hinges_per_door_up_to_40in = 2
+hinges_per_door_up_to_60in = 3
+hinges_per_door_taller = 4
+slide_pairs_per_drawer = 1
+slide_pairs_per_bin = 1
+pulls_per_door = 1
+pulls_per_drawer = 1
+pulls_per_bin = 1
+
+[supports]         # count = max(what the drawing shows, length / spacing rounded up + 1)
+counter_bracket_spacing_in = 24        # Kolossus-type bar counter brackets (guess; please confirm)
+floating_shelf_bracket_spacing_in = 32 # Triade-type concealed shelf brackets (guess; please confirm)
